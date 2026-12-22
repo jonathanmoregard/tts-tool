@@ -1,7 +1,5 @@
-"""Unit tests for tts_tool.record dispatch + error paths.
-
-The actual recorder subprocess is not invoked here — the e2e CLI tests in
-test_clone.py monkeypatch record_wav with an ffmpeg-generated silent WAV.
+"""Unit tests for tts_tool.record dispatch and error paths. No recorder
+subprocess runs here; test_clone.py covers the CLI with a stubbed record_wav.
 """
 from __future__ import annotations
 

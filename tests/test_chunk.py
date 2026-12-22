@@ -1,11 +1,4 @@
-"""Tests for tts-tool's pause-annotation-driven chunker.
-
-Pause-shaped tags are parsed out of input text; the chunker emits
-`Chunk(text, index, silence_after)` where silence_after carries the
-tag's duration, and the segment text fed to Fish is FREE of pause
-tags. Non-pause tags (`[emphasis]`, `[thoughtfully]`, ...) are
-preserved in the segment text.
-"""
+"""Tests for the pause-annotation-driven chunker."""
 from unittest.mock import MagicMock
 
 import pytest
@@ -25,7 +18,6 @@ def _fake_nlp():
     import re as _re
 
     def _make_doc(text):
-        # split on sentence terminators followed by whitespace
         parts = _re.split(r"(?<=[.!?])\s+", text.strip())
         return MagicMock(sents=[MagicMock(text=p) for p in parts if p])
 
@@ -41,8 +33,6 @@ def test_split_paragraphs_drops_empty():
     assert split_paragraphs("a\n\nb\n\n\n\nc") == ["a", "b", "c"]
     assert split_paragraphs("") == []
 
-
-# ---------- parse_pause_duration ----------
 
 def test_parse_pause_duration_short():
     assert parse_pause_duration("short pause") == 0.3
@@ -74,8 +64,6 @@ def test_parse_pause_duration_word_seconds():
 def test_parse_pause_duration_case_insensitive():
     assert parse_pause_duration("VERY LONG PAUSE") == 1.5
 
-
-# ---------- chunk_text ----------
 
 def test_chunk_text_empty():
     assert chunk_text("") == []
@@ -128,9 +116,7 @@ def test_chunk_text_indexes_sequential():
 
 
 def test_chunk_text_pause_at_start_dropped():
-    """A pause at the very start of input has no audio before it to
-    end with silence — drop it rather than emitting a leading-silence
-    chunk."""
+    """A leading pause has no audio before it, so it is dropped."""
     out = chunk_text("[very long pause] Hello.", nlp=_fake_nlp())
     assert len(out) == 1
     assert out[0].text == "Hello."
@@ -138,19 +124,15 @@ def test_chunk_text_pause_at_start_dropped():
 
 
 def test_chunk_text_pause_at_end_attaches_to_previous():
-    """A pause at end of input has no successor; the duration attaches
-    to the previous chunk's silence_after but the LAST-chunk rule in
-    stitch suppresses trailing silence anyway."""
+    """A trailing pause goes onto the last chunk; stitch drops silence after the
+    last chunk anyway."""
     out = chunk_text("Hello. [very long pause]", nlp=_fake_nlp())
     assert len(out) == 1
     assert out[0].text == "Hello."
-    # Duration was parsed; stitcher suppresses trailing silence on last chunk
     assert out[0].silence_after == 1.5
 
 
 def test_chunk_text_adjacent_pause_tags_accumulate():
-    """Two pause tags with no speech between -> durations sum onto the
-    previous chunk's silence_after."""
     out = chunk_text(
         "A. [short pause] [long pause] B.",
         nlp=_fake_nlp(),
@@ -169,8 +151,7 @@ def test_chunk_text_pause_tag_with_digit_duration():
 
 
 def test_chunk_text_long_segment_sub_chunked():
-    """Segment between pause tags exceeds target -> sentence-pack
-    split; only the LAST sub-chunk of the segment carries the silence."""
+    """Only the last sub-chunk of a long segment carries the silence."""
     long_segment = ". ".join(f"Sentence {i}" for i in range(100)) + "."
     out = chunk_text(
         f"{long_segment} [very long pause] Tail.",
@@ -178,13 +159,10 @@ def test_chunk_text_long_segment_sub_chunked():
         target=200,
         soft=150,
     )
-    # Multiple sub-chunks for the long segment; only the last has the
-    # silence_after = 1.5 (the others have 0)
     pre_tail = out[:-1]
     assert len(pre_tail) > 1
     for c in pre_tail[:-1]:
         assert c.silence_after == 0.0
     assert pre_tail[-1].silence_after == 1.5
-    # Last chunk is the tail, no trailing silence
     assert out[-1].text == "Tail."
     assert out[-1].silence_after == 0.0
