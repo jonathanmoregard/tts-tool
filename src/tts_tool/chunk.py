@@ -7,8 +7,10 @@ split at each one, and each Chunk carries a `silence_after` that the stitcher
 fills with silent MP3. Other tags (`[emphasis]`, `[thoughtfully]`, ...) stay
 inline for Fish to render.
 
-A segment over TARGET_CHARS, or over SOFT_CLOSE_CHARS at a paragraph break, is
-sentence-packed into several chunks with `silence_after=0` between them.
+Within a segment, whole sentences are packed into chunks with `silence_after=0`
+between them. A chunk closes before a sentence that would take it past
+TARGET_CHARS, or at a paragraph break once it holds SOFT_CLOSE_CHARS. A sentence is
+never split, so one longer than TARGET_CHARS becomes an oversized chunk.
 """
 from __future__ import annotations
 
