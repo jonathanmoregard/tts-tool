@@ -1,8 +1,6 @@
-"""Inline voice capture for the clone subcommand.
-
-Prefers pw-record (PipeWire, default on modern NixOS desktop), falls back
-to arecord (ALSA) or ffmpeg (PulseAudio). Output is always mono 44.1 kHz
-signed-16 WAV, which Fish Audio accepts cleanly for voice cloning.
+"""Inline voice capture for the clone subcommand, with pw-record (PipeWire),
+arecord (ALSA) or ffmpeg (PulseAudio), whichever is found first. Output is
+always mono 44.1 kHz signed-16 WAV.
 """
 from __future__ import annotations
 
@@ -34,7 +32,6 @@ def record_wav(
     *,
     recorder: str | None = None,
 ) -> None:
-    """Capture `seconds` of mono 44.1 kHz s16 WAV to `out_path`."""
     if seconds <= 0:
         raise RecordError("record duration must be positive")
     rec = recorder or find_recorder()

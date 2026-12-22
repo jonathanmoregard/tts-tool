@@ -157,7 +157,6 @@ def test_cli_clone_requires_sample_or_record(monkeypatch, capsys):
 
 @pytest.mark.skipif(not HAS_FFMPEG, reason="requires ffmpeg")
 def test_cli_clone_e2e_real_wav_sample(monkeypatch, capsys, tmp_path: Path):
-    """End-to-end: real silent WAV on disk -> clone CLI -> bytes uploaded."""
     monkeypatch.setenv("FISH_AUDIO_API_KEY", "k")
     wav = tmp_path / "voice.wav"
     wav_bytes = _silent_wav(wav, 0.5)
@@ -178,7 +177,6 @@ def test_cli_clone_e2e_real_wav_sample(monkeypatch, capsys, tmp_path: Path):
 
 @pytest.mark.skipif(not HAS_FFMPEG, reason="requires ffmpeg")
 def test_cli_clone_e2e_record_path(monkeypatch, capsys, tmp_path: Path):
-    """End-to-end: --record causes recorder to produce a WAV, which is uploaded."""
     monkeypatch.setenv("FISH_AUDIO_API_KEY", "k")
     fake = _fake_client("recid222")
     monkeypatch.setattr("tts_tool.synthesize.make_client", lambda *a, **k: fake)
@@ -199,7 +197,6 @@ def test_cli_clone_e2e_record_path(monkeypatch, capsys, tmp_path: Path):
     assert rc == 0
     assert "recid222" in capsys.readouterr().out
     assert len(captured_paths) == 1
-    # Temp file should be cleaned up after upload.
     assert not captured_paths[0].exists()
     call = fake.voices.create.call_args.kwargs
     assert len(call["voices"]) == 1
@@ -208,7 +205,6 @@ def test_cli_clone_e2e_record_path(monkeypatch, capsys, tmp_path: Path):
 
 @pytest.mark.skipif(not HAS_FFMPEG, reason="requires ffmpeg")
 def test_cli_clone_record_plus_sample_combines(monkeypatch, capsys, tmp_path: Path):
-    """--record appended to --sample list, both uploaded."""
     monkeypatch.setenv("FISH_AUDIO_API_KEY", "k")
     existing = tmp_path / "existing.wav"
     existing_bytes = _silent_wav(existing, 0.2)

@@ -12,9 +12,8 @@ from . import chunk as chunkmod
 from . import cache, clone, record, synthesize
 from .stitch import StitchError, stitch_mp3s
 
-# Fish Audio voice library reference_id. Cloned from a 90s sample of
-# Jonathan Moregard reading English prose on 2026-05-26 via the clone
-# subcommand below. Switch with --voice-id or FISH_AUDIO_VOICE_ID env.
+# Fish Audio reference_id of a voice cloned with the clone subcommand.
+# Override with --voice-id or FISH_AUDIO_VOICE_ID.
 DEFAULT_VOICE_ID = "282fa853838548af9803ed5b78226253"
 
 
@@ -229,7 +228,6 @@ def main(argv: list[str] | None = None) -> int:
                 audio_per_chunk[slot] = audio
                 _log(f"chunk {c.index + 1}/{n}: done ({len(c.text)} chars)")
 
-    # All slots must be filled by now (cache hit or successful synth).
     assert all(a is not None for a in audio_per_chunk), "synth slot left empty"
     audio_per_chunk = [a for a in audio_per_chunk if a is not None]
 

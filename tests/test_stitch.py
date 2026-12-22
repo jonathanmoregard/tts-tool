@@ -32,7 +32,7 @@ def _duration(path: Path) -> float:
 
 @pytest.mark.skipif(not HAS_FFMPEG, reason="requires ffmpeg")
 def test_stitch_two_chunks_bare_paths(tmp_path: Path):
-    """Back-compat: list[Path] still works (silence_after defaults to 0)."""
+    """Bare paths mean no silence after."""
     a, b = tmp_path / "a.mp3", tmp_path / "b.mp3"
     _silence_mp3(a, 0.2)
     _silence_mp3(b, 0.3)
@@ -58,9 +58,8 @@ def test_stitch_single_input_works(tmp_path: Path):
 
 @pytest.mark.skipif(not HAS_FFMPEG, reason="requires ffmpeg")
 def test_stitch_per_chunk_silence_after(tmp_path: Path):
-    """Each tuple specifies its own silence_after duration. Total =
-    0.2 + 1.0 (after a) + 0.2 = 1.4s. Silence after the LAST chunk is
-    suppressed even if specified."""
+    """Total = 0.2 + 1.0 (after a) + 0.2 = 1.4s; silence after the last chunk is
+    dropped even when given."""
     a, b = tmp_path / "a.mp3", tmp_path / "b.mp3"
     _silence_mp3(a, 0.2)
     _silence_mp3(b, 0.2)

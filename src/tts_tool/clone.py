@@ -20,9 +20,8 @@ def clone_voice(
 ) -> str:
     """Upload sample audio to Fish Audio, return the new voice reference_id.
 
-    `texts`, when given, must align 1-to-1 with `sample_paths`: each entry
-    is the transcript of the corresponding sample. Fish uses transcripts to
-    improve cloning fidelity. Omit entirely to let Fish auto-transcribe.
+    `texts`, if given, are the transcripts of `sample_paths` in the same order;
+    omit them to let Fish auto-transcribe.
     """
     if not sample_paths:
         raise CloneError("at least one sample is required")
