@@ -7,8 +7,8 @@ split at each one, and each Chunk carries a `silence_after` that the stitcher
 fills with silent MP3. Other tags (`[emphasis]`, `[thoughtfully]`, ...) stay
 inline for Fish to render.
 
-A segment of TARGET_CHARS or more is sentence-packed into several chunks with
-`silence_after=0` between them.
+A segment over TARGET_CHARS, or over SOFT_CLOSE_CHARS at a paragraph break, is
+sentence-packed into several chunks with `silence_after=0` between them.
 """
 from __future__ import annotations
 
@@ -80,8 +80,8 @@ def segment_paragraph(paragraph: str, *, nlp: Any | None = None) -> list[str]:
     return [s.text.strip() for s in nlp(paragraph).sents if s.text.strip()]
 
 
-# Greedy sentence-packing of one tag-free segment into chunks of at most
-# `target` chars.
+# Greedy sentence-packing of one segment without pause tags. A sentence is never
+# split, so one longer than `target` becomes a chunk of its own.
 def _pack_segment(
     text: str,
     *,
